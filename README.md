@@ -1,6 +1,18 @@
 # ScramblyChain
 
-ScramblyChain is a word-chain fighting game for NLP Lab 2.2. Roll for tiles or a card, then spell a word that starts with the last letter in the chain. Each letter deals one damage. Unused tiles and cards carry over, and you get five hints per match.
+ScramblyChain is a word-chain fighting game. When I was young, I played a lot of Word Chain and Scramble. Now that I need to make a game, I combined the two of them and also added some other elements to make the game interesting.
+
+## Mechanics
+
+1. In **Classic 1V1**, you face a single boss. Both of you start with 50 HP and the fight ends when one of you runs out.
+2. In **Endless Mode**, you’d fight bosses back to back and try to defeat as many as you can before you’re knocked out and see how much score you can accumulate. 
+
+
+At the start of each turn, the active fighter rolls a six-sided die. A roll of 1–5 adds that many letters to their pool and a 6 draws a random Word Card or Wild Card.
+
+To attack, rearrange the letters in your pool to make a word that starts with the last letter of the previous word. Each letter deals one point of damage so longer words hit harder. Any letters you don’t use carry over to your next turn.
+
+A **Word Card** lets you enter any single word without spending letters from your pool. The LLM uses your word as inspiration and decides what the card does and how strong the effect is. The same word can produce a different result each time. A **Wild Card** gives you a surprise effect that can help either fighter. You might play one hoping to finish the fight and end up giving the boss a shield.
 
 ## Play
 

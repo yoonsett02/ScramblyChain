@@ -1,4 +1,4 @@
-"""Serve the Chain KO arena and its shared Python game logic on loopback."""
+"""Serve the ScramblyChain arena and its shared Python game logic on loopback."""
 
 import argparse
 import json
@@ -287,7 +287,7 @@ def main() -> None:
         model = LiveModel(key)
 
     with ArenaServer(args.port, model, args.seed, args.output) as server:
-        print(f"Chain KO | {model.name if model else 'offline'} | http://127.0.0.1:{server.server_port}", flush=True)
+        print(f"ScramblyChain | {model.name if model else 'offline'} | http://127.0.0.1:{server.server_port}", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

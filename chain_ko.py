@@ -1,4 +1,4 @@
-"""Chain KO, a terminal word-chain fight with optional live OpenAI play."""
+"""ScramblyChain, a terminal word-chain fight with optional live OpenAI play."""
 
 import argparse
 import json
@@ -668,7 +668,7 @@ def ringside_review(summary: dict, match: Match) -> dict:
 
 def save_run(output: Path, summary: dict, review: dict, match: Match) -> Path:
     output.mkdir(parents=True, exist_ok=True)
-    directory = Path(tempfile.mkdtemp(prefix="chain-ko-", dir=output))
+    directory = Path(tempfile.mkdtemp(prefix="scramblychain-", dir=output))
     run = {
         "model": match.model.name if match.model else None,
         "final_state": summary,
@@ -711,7 +711,7 @@ def play(rng: random.Random, model: LiveModel | None = None, output: Path | None
     best_word = ""
 
     mode = f"Live {model.name}" if model else "Offline prototype"
-    print(f"\n  CHAIN KO | {mode}")
+    print(f"\n  ScramblyChain | {mode}")
     print("  Each fighter rolls a d6 per turn. Roll 1-5 for tiles, or 6 for a card.")
     print("  Start with the last letter of the previous word. Each letter deals 1 damage.")
     print("  Unused tiles and cards carry over. Play one word or card per turn.")

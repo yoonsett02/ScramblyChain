@@ -44,7 +44,7 @@ body {
   font-family: Impact, "Arial Black", system-ui, sans-serif;
   font-weight: 950;
   font-style: italic;
-  font-size: clamp(31px, 6vw, 44px);
+  font-size: clamp(26px, 7vw, 44px);
   line-height: .92;
   letter-spacing: -.06em;
   transform: skewX(-4deg);

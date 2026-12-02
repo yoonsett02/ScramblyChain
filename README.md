@@ -1,6 +1,6 @@
-# Chain KO
+# ScramblyChain
 
-Chain KO is a word-chain fighting game for NLP Lab 2.2. Roll for tiles or a card, then spell a word that starts with the last letter in the chain. Each letter deals one damage. Unused tiles and cards carry over, and you get five hints per match.
+ScramblyChain is a word-chain fighting game for NLP Lab 2.2. Roll for tiles or a card, then spell a word that starts with the last letter in the chain. Each letter deals one damage. Unused tiles and cards carry over, and you get five hints per match.
 
 ## Play
 

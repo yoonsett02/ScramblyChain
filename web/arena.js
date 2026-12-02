@@ -97,6 +97,7 @@
   paintCard('[data-bolt]', ['#ddc2ff', '#604a72'], [[5, 4, 2, 1], [4, 5, 2, 1], [5, 6, 2, 1], [4, 7, 2, 2]]);
 
   const start = get('[data-start]');
+  const gameMode = get('#game-mode');
   const roll = get('[data-roll]');
   const rollPrompt = get('[data-roll-prompt]');
   const resume = get('[data-continue]');
@@ -214,6 +215,7 @@
 
   function showFighter(side, fighter) {
     get('[data-' + side + '-hp]').textContent = fighter.hp;
+    get('[data-' + side + '-max-hp]').textContent = fighter.max_hp;
     get('[data-' + side + '-meter]').style.width = (fighter.hp / fighter.max_hp * 100) + '%';
     const statuses = [];
     if (fighter.shield) statuses.push('+' + fighter.shield + ' shield');
@@ -245,6 +247,7 @@
   function showBossMove() {
     const move = game.events.findLast(event =>
       event.actor === 'Boss' && ['attack', 'card', 'stunned', 'pass'].includes(event.event)
+      && (!game.endless || event.wave === game.endless.wave)
     );
     const key = move ? game.id + '/' + move.round : null;
     if (shownBossMove === key) return;
@@ -394,6 +397,8 @@
       title.textContent = actor + ' · Rolled ' + event.roll + ' · ' + draw;
     } else if (event.event === 'fallback') {
       title.textContent = actor + ' · Local ' + event.task + ' used';
+    } else if (event.event === 'boss_defeated') {
+      title.textContent = 'Boss ' + event.wave + ' defeated · Score ' + event.score;
     } else {
       title.textContent = actor + (event.event === 'stunned' ? ' · Stunned' : ' · Passed');
     }
@@ -401,21 +406,26 @@
   }
 
   function render() {
-    start.disabled = pending;
-    start.hidden = Boolean(game && game.phase !== 'finished');
+    start.disabled = gameMode.disabled = pending;
+    get('[data-start-controls]').hidden = Boolean(game && game.phase !== 'finished');
     start.textContent = game ? 'New fight' : 'Start fight';
-    get('[data-console]').hidden = !game || game.phase === 'recap' || game.phase === 'finished';
+    get('[data-console]').hidden = !game || ['next_boss', 'recap', 'finished'].includes(game.phase);
     get('[data-pass-row]').hidden = game?.phase !== 'act';
     const continuation = continuations[game?.phase];
+    const nextBoss = game?.phase === 'next_boss';
     roll.hidden = game?.phase !== 'roll' && game?.phase !== 'act';
     roll.disabled = pending || game?.phase !== 'roll';
-    resume.hidden = !continuation || pending;
-    resume.textContent = continuation?.retry ?? 'Continue';
+    resume.hidden = (!continuation && !nextBoss) || pending;
+    resume.textContent = nextBoss ? 'Next boss' : continuation?.retry ?? 'Continue';
     get('[data-results]').hidden = game?.phase !== 'finished';
+    get('[data-endless-status]').hidden = !game?.endless;
     if (!game) return;
 
     const canAct = game.phase === 'act' && !pending;
-    const stageName = {roll: 'Your roll', act: 'Your move', boss: 'Boss’s turn', recap: 'Fight over', finished: 'Match over'};
+    const stageName = {
+      roll: 'Your roll', act: 'Your move', boss: 'Boss’s turn', next_boss: 'Boss defeated',
+      recap: 'Fight over', finished: 'Match over',
+    };
     get('[data-round]').hidden = false;
     get('[data-round]').textContent = 'Round ' + game.round;
     get('[data-turn]').textContent = pending ? continuation?.status ?? 'Resolving move' : stageName[game.phase];
@@ -423,6 +433,10 @@
     if (!moveCue.hidden) moveCue.textContent = continuation.notice;
     get('[data-mode]').hidden = false;
     get('[data-mode]').textContent = game.mode === 'offline' ? 'Offline' : 'Live · ' + game.mode;
+    if (game.endless) {
+      get('[data-wave]').textContent = 'Wave ' + game.endless.wave;
+      get('[data-score]').textContent = 'Score ' + game.endless.score;
+    }
     showFighter('you', game.player);
     showFighter('boss', game.boss);
     showChain(game.chain);
@@ -443,7 +457,10 @@
     get('[data-feed]').replaceChildren(...game.events.slice(-4).reverse().map(battleEntry));
 
     if (game.phase === 'finished') {
-      get('[data-outcome]').textContent = game.result + ' · ' + game.round + ' rounds';
+      const result = game.endless
+        ? 'Final score ' + game.endless.score + ' · Bosses defeated ' + game.endless.bosses_defeated
+        : game.result;
+      get('[data-outcome]').textContent = result + ' · ' + game.round + ' rounds';
       get('#result-headline').textContent = game.review.headline;
       get('[data-review]').textContent = game.review.review;
       get('[data-save-error]').hidden = !game.save_error;
@@ -554,7 +571,7 @@
     let succeeded = false;
     try {
       if (action === 'start') {
-        game = await post('/api/start', {});
+        game = await post('/api/start', {game_mode: gameMode.value});
         setNotice('Roll to draw your first tiles or card.');
       } else {
         const before = game;
@@ -568,6 +585,11 @@
           await playTurn(before, data);
           if (game.phase === 'finished') {
             setNotice('The fight is over.');
+          } else if (game.phase === 'next_boss') {
+            setNotice('Boss ' + game.endless.wave + ' defeated. Take on the next boss when you’re ready.');
+          } else if (action === 'next_boss') {
+            const restored = game.player.hp - before.player.hp;
+            setNotice(restored ? 'Recovered ' + restored + ' HP. Roll to face the next boss.' : 'Roll to face the next boss.');
           } else if (action === 'roll' && game.phase === 'act') {
             setNotice('Spell a word, play a card, or pass.');
           } else if (action === 'roll') {
@@ -592,8 +614,9 @@
         if (action === 'roll' && game.phase === 'act') revealDraw(game.last_roll);
         if (game.phase === 'act') input.focus();
         if (game.phase === 'roll') roll.focus();
+        if (game.phase === 'next_boss') resume.focus();
         if (game.phase === 'finished') start.focus();
-      } else if (continuations[game?.phase]) resume.focus();
+      } else if (continuations[game?.phase] || game?.phase === 'next_boss') resume.focus();
     }
   }
 

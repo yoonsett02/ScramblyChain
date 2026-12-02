@@ -22,9 +22,11 @@ Use Python 3.11 or newer. Start the browser game from the project folder.
 python3 chain_ko_web.py
 ```
 
-Open [the local arena](http://127.0.0.1:8765/) and choose **Start fight**. For terminal play, run `python3 chain_ko.py`.
+Open [the local arena](http://127.0.0.1:8765/), choose a mode, and select **Start fight**. For terminal play, run `python3 chain_ko.py` for Classic 1V1 or `python3 chain_ko.py --mode endless` for Endless Mode. Add `--output runs` to save a completed offline terminal run.
 
 For live model play, set `OPENAI_API_KEY` in your environment and add `--live` to either command. Live play uses `gpt-5-nano`.
+
+In Endless Mode, your letters, cards, and word chain carry over between bosses. You recover up to 15 HP before each new boss, which has 5 more HP than the last. You get five hints for the entire run. When a boss drops below its previous lowest HP, you earn one point for each HP below that mark. Each knockout earns 100 bonus points.
 
 ## Model tasks
 

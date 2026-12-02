@@ -15,16 +15,19 @@
       <h1>Scrambly<span>Chain</span></h1>
       <div class="turn"><span class="k-label" data-round hidden></span><strong data-turn>Ready to fight</strong></div>
     </header>
+    <div class="run-stats" data-endless-status hidden>
+      <span class="k-label" data-wave></span><strong data-score></strong>
+    </div>
     <section class="fight" aria-label="Fighters">
       <div class="hud">
         <div class="fighter">
-          <div class="fighter-name"><strong>You</strong><span class="hp"><b data-you-hp>50</b> / 50 HP</span></div>
+          <div class="fighter-name"><strong>You</strong><span class="hp"><b data-you-hp>50</b> / <span data-you-max-hp>50</span> HP</span></div>
           <div class="meter" aria-hidden="true"><div class="meter-fill" data-you-meter></div></div>
           <div class="buffs" data-you-status></div>
         </div>
         <span class="versus" aria-hidden="true">VS</span>
         <div class="fighter boss">
-          <div class="fighter-name"><strong>The Scrambler</strong><span class="hp"><b data-boss-hp>50</b> / 50 HP</span></div>
+          <div class="fighter-name"><strong>The Scrambler</strong><span class="hp"><b data-boss-hp>50</b> / <span data-boss-max-hp>50</span> HP</span></div>
           <div class="meter" aria-hidden="true"><div class="meter-fill" data-boss-meter></div></div>
           <div class="buffs" data-boss-status></div>
         </div>
@@ -50,7 +53,14 @@
           <span class="k-label" data-roll-label></span><strong data-draw></strong>
         </div>
         <button class="attack" type="button" data-continue hidden>Continue</button>
-        <button class="attack" type="button" data-start>Start fight</button>
+        <div class="start-controls" data-start-controls>
+          <label class="screen-reader" for="game-mode">Game mode</label>
+          <select id="game-mode">
+            <option value="classic">Classic 1V1</option>
+            <option value="endless">Endless Mode</option>
+          </select>
+          <button class="attack" type="button" data-start>Start fight</button>
+        </div>
       </div>
     </div>
     <div class="boss-move" data-boss-move role="status" aria-atomic="true" hidden>
@@ -125,6 +135,8 @@
         <li>You get five hints per match. A hint is spent when it reveals a word.</li>
         <li>Give a Word Card any word to inspire a surprise effect. A Wild Card can help either fighter.</li>
         <li>Shields block damage. Stun skips one action. Poison deals damage before each of the next two turns, even through shields.</li>
+        <li>In Endless Mode, each boss has 5 more HP than the last. Between bosses, recover up to 15 HP and keep your letters, cards, and chain.</li>
+        <li>In Endless Mode, lowering a boss’s HP below its previous low earns 1 point per HP. Each knockout adds 100 points.</li>
       </ul>
     </details>
   </section>

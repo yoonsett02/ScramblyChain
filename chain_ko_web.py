@@ -11,8 +11,9 @@ from threading import Lock
 from urllib.parse import urlsplit
 
 from chain_ko import (
-    START_WORD, InvalidMove, Match, begin_turn, boss_turn, fighter_state, load_dictionary,
-    match_summary, player_action, player_hint, ringside_review, save_run, start_fighters,
+    GAME_MODES, START_WORD, EndlessRun, InvalidMove, Match, begin_turn, boss_turn, fighter_state,
+    load_dictionary, match_summary, next_endless_boss, player_action, player_hint, ringside_review,
+    save_run, start_fighters,
 )
 from chain_ko_model import LiveModel, load_api_key
 
@@ -26,8 +27,8 @@ ASSETS = {
 
 
 class BrowserMatch:
-    def __init__(self, rng, model, words, output):
-        self.match = Match(rng, model, quiet=True)
+    def __init__(self, rng, model, words, output, game_mode="classic"):
+        self.match = Match(rng, model, quiet=True, endless=EndlessRun() if game_mode == "endless" else None)
         self.player, self.boss = start_fighters(self.match)
         self.words = words
         self.output = output
@@ -65,7 +66,13 @@ class BrowserMatch:
             self.exchange = []
             self.chain = boss_turn(self.chain, self.player, self.boss, self.match, self.capture_frame)
             self.capture_frame()
+            self.match.score_boss(self.boss)
             self.end_turn()
+        elif self.phase == "next_boss" and action == "next_boss":
+            self.exchange = []
+            self.boss = next_endless_boss(self.player, self.match)
+            self.last_roll = None
+            self.phase = "roll"
         elif self.phase == "recap" and action == "recap":
             self.exchange = []
             self.finish_match()
@@ -74,6 +81,7 @@ class BrowserMatch:
                 "roll": "Roll the die first.",
                 "act": "Play a word, a card, or pass.",
                 "boss": "The boss is up next.",
+                "next_boss": "Start the next boss fight.",
                 "recap": "The match is ready for its recap.",
                 "finished": "Start a new match.",
             }
@@ -82,6 +90,7 @@ class BrowserMatch:
 
     def after_player_move(self) -> None:
         self.capture_frame()
+        self.match.score_boss(self.boss)
         if self.player.hp and self.boss.hp:
             self.phase = "boss"
         else:
@@ -91,6 +100,9 @@ class BrowserMatch:
         self.match.round_number += 1
         if self.player.hp and self.boss.hp:
             self.phase = "roll"
+            return
+        if self.player.hp and self.match.endless:
+            self.phase = "next_boss"
             return
         self.phase = "recap"
         self.summary = match_summary(self.match, self.player, self.boss, self.chain, self.best_word)
@@ -116,14 +128,14 @@ class BrowserMatch:
     def state(self, match_id: str) -> dict:
         events = [
             event for event in self.match.history
-            if event["event"] in ("attack", "card", "pass", "stunned", "fallback", "poison_tick")
+            if event["event"] in ("attack", "card", "pass", "stunned", "fallback", "poison_tick", "boss_defeated")
             or (event["event"] == "roll" and event["actor"] == "Boss")
         ]
         return {
             "id": match_id,
             "revision": self.revision,
             "phase": self.phase,
-            "round": self.match.round_number - int(self.phase in ("recap", "finished")),
+            "round": self.match.round_number - int(self.phase in ("next_boss", "recap", "finished")),
             "chain": self.chain,
             "player": fighter_state(self.player),
             "boss": fighter_state(self.boss),
@@ -131,6 +143,7 @@ class BrowserMatch:
             "hints_left": self.match.hints_left,
             "exchange": self.exchange,
             "mode": self.match.model.name if self.match.model else "offline",
+            "endless": self.match.endless.state() if self.match.endless else None,
             "events": [
                 {key: value for key, value in event.items() if key != "model_output"}
                 for event in events[-10:]
@@ -224,10 +237,14 @@ class ArenaHandler(BaseHTTPRequestHandler):
 
         path = urlsplit(self.path).path
         if path == "/api/start":
+            game_mode = data.get("game_mode", "classic")
+            if game_mode not in GAME_MODES:
+                self.json_response({"error": "Choose Classic 1V1 or Endless Mode."}, HTTPStatus.BAD_REQUEST)
+                return
             match_id = secrets.token_urlsafe(18)
             game = BrowserMatch(
                 random.Random(self.server.seed), self.server.model,
-                self.server.words, self.server.output,
+                self.server.words, self.server.output, game_mode,
             )
             self.server.matches[match_id] = game
             self.json_response(game.state(match_id), HTTPStatus.CREATED)

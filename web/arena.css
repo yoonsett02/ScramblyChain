@@ -29,7 +29,7 @@ body {
   box-shadow: 0 16px 55px #080a13a8;
 }
 #chain-ko-arena .masthead, #chain-ko-arena .hud, #chain-ko-arena .chainbar,
-#chain-ko-arena .wordline, #chain-ko-arena .turn-note {
+#chain-ko-arena .wordline, #chain-ko-arena .turn-note, #chain-ko-arena .run-stats {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -38,6 +38,11 @@ body {
 #chain-ko-arena .masthead {
   padding: 15px 21px 13px;
   border-bottom: 1px solid var(--line);
+}
+#chain-ko-arena .run-stats {
+  padding: 6px 21px;
+  background: var(--strip);
+  color: var(--gold);
 }
 #chain-ko-arena h1 {
   margin: 0;
@@ -137,6 +142,18 @@ body {
   align-items: center;
   gap: 10px;
 }
+#chain-ko-arena .start-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+#chain-ko-arena #game-mode {
+  min-height: 40px;
+  padding-inline: 7px;
+  background: #181824;
+}
 #chain-ko-arena .die {
   display: grid;
   grid-template: repeat(3, 1fr) / repeat(3, 1fr);
@@ -184,13 +201,13 @@ body {
   gap: 4px;
   margin: 6px 0 9px;
 }
-#chain-ko-arena button, #chain-ko-arena input {
+#chain-ko-arena button, #chain-ko-arena input, #chain-ko-arena select {
   font: inherit;
   color: var(--ink);
   border: 1px solid var(--line);
   border-radius: 4px;
 }
-#chain-ko-arena button:focus-visible, #chain-ko-arena input:focus-visible {
+#chain-ko-arena button:focus-visible, #chain-ko-arena input:focus-visible, #chain-ko-arena select:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
@@ -402,7 +419,7 @@ body {
 @media (max-width: 560px) {
   #chain-ko-arena { width: calc(100% - 16px); }
   #chain-ko-arena .masthead, #chain-ko-arena .hud, #chain-ko-arena .chainbar,
-  #chain-ko-arena .console, #chain-ko-arena .turn-note { padding-inline: 12px; }
+  #chain-ko-arena .console, #chain-ko-arena .turn-note, #chain-ko-arena .run-stats { padding-inline: 12px; }
   #chain-ko-arena .hud { gap: 8px; }
   #chain-ko-arena .fighter-name { display: grid; min-height: 40px; }
   #chain-ko-arena .fighter-name strong { font-size: 12px; }
@@ -410,7 +427,7 @@ body {
   #chain-ko-arena .tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   #chain-ko-arena .tile { min-height: 44px; }
   #chain-ko-arena .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #chain-ko-arena .word-entry, #chain-ko-arena .attack { min-height: 44px; }
+  #chain-ko-arena .word-entry, #chain-ko-arena .attack, #chain-ko-arena #game-mode { min-height: 44px; }
   #chain-ko-arena .power { grid-template-columns: 20px minmax(0, 1fr) auto; gap: 5px; }
   #chain-ko-arena .power canvas { width: 18px; height: 21px; }
   #chain-ko-arena .turn-note { gap: 7px; }

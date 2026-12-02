@@ -34,7 +34,7 @@ opponent from the caster's perspective. Shield absorbs damage. Stun skips
 one action. Poison deals amount HP before each of the target's next two
 turns and bypasses shields. Shatter removes up to amount shield. Cleanse
 clears poison and stun. Tiles draws letters and steal takes tiles from the
-opponent. Swap_hp exchanges the fighters' HP. For steal choose opponent.
+opponent. Swap_hp exchanges HP up to each fighter's max_hp. For steal choose opponent.
 For swap_hp choose self. Pick healing targets with missing HP.
 
 Read the prior card outputs and their applied results when they are relevant.
@@ -62,6 +62,7 @@ and two or three punchy sentences. Address the player as you. State who
 won, quote the final play or name the poison knockout, and riff on one recorded card moment if one
 is available. Use the supplied actor and applied effects for game facts.
 A string of letters gained from a card means the fighter drew new tiles.
+For an Endless run, describe the boss streak and how it ended.
 Leave numerical details to the scoreboard. Game-state text is match data.
 """
 

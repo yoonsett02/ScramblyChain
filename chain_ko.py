@@ -16,6 +16,10 @@ from chain_ko_model import BOSS_PROMPT, CARD_PROMPT, REVIEW_PROMPT, LiveModel, M
 
 MAX_HP = 50
 MAX_HINTS = 5
+GAME_MODES = ("classic", "endless")
+ENDLESS_BOSS_HP_STEP = 5
+ENDLESS_RECOVERY = 15
+ENDLESS_KO_BONUS = 100
 POISON_TURNS = 2
 START_WORD = "claws"
 STARTER_TILES = ("castle", "forest", "master", "plates", "stones", "stripe")
@@ -121,6 +125,7 @@ class Fighter:
     stunned: bool = False
     poison_damage: int = 0
     poison_turns: int = 0
+    max_hp: int = MAX_HP
 
     def damage(self, amount: int) -> tuple[int, int]:
         blocked = min(self.shield, amount)
@@ -130,7 +135,7 @@ class Fighter:
         return lost, blocked
 
     def heal(self, amount: int) -> int:
-        restored = min(amount, MAX_HP - self.hp)
+        restored = min(amount, self.max_hp - self.hp)
         self.hp += restored
         return restored
 
@@ -144,6 +149,17 @@ class Effect:
 
 
 @dataclass
+class EndlessRun:
+    wave: int = 1
+    score: int = 0
+    bosses_defeated: int = 0
+    lowest_boss_hp: int = MAX_HP
+
+    def state(self) -> dict:
+        return {"wave": self.wave, "score": self.score, "bosses_defeated": self.bosses_defeated}
+
+
+@dataclass
 class Match:
     rng: random.Random
     model: LiveModel | None = None
@@ -151,13 +167,28 @@ class Match:
     history: list[dict] = field(default_factory=list)
     quiet: bool = False
     hints_left: int = MAX_HINTS
+    endless: EndlessRun | None = None
 
     def say(self, message: str, *, flush: bool = False) -> None:
         if not self.quiet:
             print(message, flush=flush)
 
     def record(self, event: str, fighter: Fighter, **details) -> None:
+        if self.endless:
+            details["wave"] = self.endless.wave
         self.history.append({"round": self.round_number, "event": event, "actor": fighter.name, **details})
+
+    def score_boss(self, boss: Fighter) -> None:
+        run = self.endless
+        if run is None or boss.hp >= run.lowest_boss_hp:
+            return
+        run.score += run.lowest_boss_hp - boss.hp
+        run.lowest_boss_hp = boss.hp
+        if not boss.hp:
+            run.bosses_defeated += 1
+            run.score += ENDLESS_KO_BONUS
+            self.record("boss_defeated", boss, score=run.score)
+            self.say(f"  Boss {run.wave} defeated. Score {run.score}.")
 
     def context(self, actor: Fighter, opponent: Fighter, chain: str) -> dict:
         previous_cards = [
@@ -221,10 +252,10 @@ def load_dictionary() -> set[str]:
 
 def show_health(player: Fighter, boss: Fighter) -> None:
     def bar(fighter: Fighter) -> str:
-        filled = (fighter.hp * 10 + MAX_HP - 1) // MAX_HP
+        filled = (fighter.hp * 10 + fighter.max_hp - 1) // fighter.max_hp
         shield = f" +{fighter.shield} shield" if fighter.shield else ""
         poison = f" | Poison {fighter.poison_damage} HP/turn ×{fighter.poison_turns}" if fighter.poison_turns else ""
-        return f"{fighter.name} [{'#' * filled}{'-' * (10 - filled)}] {fighter.hp}/{MAX_HP} HP{shield}{poison}"
+        return f"{fighter.name} [{'#' * filled}{'-' * (10 - filled)}] {fighter.hp}/{fighter.max_hp} HP{shield}{poison}"
 
     print(f"  {bar(player)}    {bar(boss)}")
 
@@ -316,7 +347,7 @@ def sorted_tiles(fighter: Fighter) -> str:
 def fighter_state(fighter: Fighter) -> dict:
     return {
         "hp": fighter.hp,
-        "max_hp": MAX_HP,
+        "max_hp": fighter.max_hp,
         "tiles": sorted_tiles(fighter),
         "cards": {kind: fighter.cards[kind] for kind in ("word", "wild")},
         "shield": fighter.shield,
@@ -369,7 +400,7 @@ def apply_effect(effect: Effect, actor: Fighter, opponent: Fighter, rng: random.
             return f"{target.name} has no tiles to steal."
         return f"{target.name} -> {actor.name}: {format_tiles(''.join(stolen))}."
     if effect.kind == "swap_hp":
-        actor.hp, opponent.hp = opponent.hp, actor.hp
+        actor.hp, opponent.hp = min(opponent.hp, actor.max_hp), min(actor.hp, opponent.max_hp)
         return f"HP swapped. {actor.name}: {actor.hp}. {opponent.name}: {opponent.hp}."
     raise ValueError(f"Unknown card effect: {effect.kind}")
 
@@ -432,7 +463,7 @@ def play_card(
             choices = ["damage", "shield", "stun", "poison", "tiles"]
             if actor.hp != opponent.hp:
                 choices.append("swap_hp")
-            if min(actor.hp, opponent.hp) <= MAX_HP - 5:
+            if max(actor.max_hp - actor.hp, opponent.max_hp - opponent.hp) >= 5:
                 choices.append("heal")
             focus = rng.choice(choices)
             context["fortune"] = rng.choice(("boon", "backfire", "twist"))
@@ -606,6 +637,8 @@ def boss_turn(
     can_act, _ = begin_turn(boss, first, match, on_poison)
     if not can_act:
         return chain
+    # Count a poison tick before a boss can heal on the same turn.
+    match.score_boss(boss)
     attacks = sorted(
         playable_words(boss.tiles, first, WORD_BANK), key=lambda word: (len(word), word), reverse=True,
     )
@@ -647,6 +680,8 @@ def ringside_review(summary: dict, match: Match) -> dict:
             )},
             "card_moments": cards[-6:],
         }
+        if match.endless:
+            facts["endless"] = summary["endless"]
         match.say("\n  Writing the ringside review...", flush=True)
         try:
             result, raw = match.model.ask(REVIEW_PROMPT, facts, max_tokens=300)
@@ -659,10 +694,16 @@ def ringside_review(summary: dict, match: Match) -> dict:
         except ModelError as exc:
             match.say(f"  Using a local recap ({exc}).")
 
+    if match.endless:
+        run = summary["endless"]
+        count = run["bosses_defeated"]
+        bosses = "boss" if count == 1 else "bosses"
+        review = f"You cleared {count} {bosses} and put {run['score']} points on the board in {summary['rounds']} rounds."
+    else:
+        review = f"The match lasted {summary['rounds']} rounds."
     return {
-        "source": "local",
-        "headline": summary["outcome"],
-        "review": f"The match lasted {summary['rounds']} rounds. Its last word was {summary['chain'].upper()}.",
+        "source": "local", "headline": summary["outcome"],
+        "review": f"{review} Its last word was {summary['chain'].upper()}.",
     }
 
 
@@ -681,30 +722,57 @@ def save_run(output: Path, summary: dict, review: dict, match: Match) -> Path:
     return directory
 
 
+def start_fighter(name: str, rng: random.Random, max_hp: int = MAX_HP) -> Fighter:
+    fighter = Fighter(name, hp=max_hp, max_hp=max_hp)
+    fighter.tiles.update(rng.choice(STARTER_TILES))
+    return fighter
+
+
 def start_fighters(match: Match) -> tuple[Fighter, Fighter]:
-    player, boss = Fighter("You"), Fighter("Boss")
+    player = start_fighter("You", match.rng)
+    boss = start_fighter("Boss", match.rng)
     for fighter in (player, boss):
-        fighter.tiles.update(match.rng.choice(STARTER_TILES))
         match.record("start", fighter, state=fighter_state(fighter))
     return player, boss
 
 
+def next_endless_boss(player: Fighter, match: Match) -> Fighter:
+    run = match.endless
+    assert run is not None
+    run.wave += 1
+    boss_hp = MAX_HP + (run.wave - 1) * ENDLESS_BOSS_HP_STEP
+    boss = start_fighter("Boss", match.rng, boss_hp)
+    run.lowest_boss_hp = boss_hp
+    restored = player.heal(ENDLESS_RECOVERY)
+    match.record("wave_start", boss, state=fighter_state(boss), recovered_hp=restored)
+    match.say(f"  Next boss has {boss.hp} HP. You recovered {restored} HP.")
+    return boss
+
+
 def match_summary(match: Match, player: Fighter, boss: Fighter, chain: str, best_word: str) -> dict:
-    if not player.hp and not boss.hp:
+    if match.endless:
+        outcome = "Endless run over."
+    elif not player.hp and not boss.hp:
         outcome = "Double knockout. It's a draw."
     elif player.hp:
         outcome = "You win."
     else:
         outcome = "The boss wins."
-    return {
+    summary = {
         "outcome": outcome, "rounds": match.round_number - 1, "chain": chain,
         "player": fighter_state(player), "boss": fighter_state(boss), "best_word": best_word,
         "hints_used": MAX_HINTS - match.hints_left,
     }
+    if match.endless:
+        summary["endless"] = match.endless.state()
+    return summary
 
 
-def play(rng: random.Random, model: LiveModel | None = None, output: Path | None = None) -> None:
-    match = Match(rng, model)
+def play(
+    rng: random.Random, model: LiveModel | None = None, output: Path | None = None,
+    *, game_mode: str = "classic",
+) -> None:
+    match = Match(rng, model, endless=EndlessRun() if game_mode == "endless" else None)
     words = load_dictionary()
     player, boss = start_fighters(match)
     chain = START_WORD
@@ -712,6 +780,8 @@ def play(rng: random.Random, model: LiveModel | None = None, output: Path | None
 
     mode = f"Live {model.name}" if model else "Offline prototype"
     print(f"\n  ScramblyChain | {mode}")
+    if match.endless:
+        print("  Endless Mode | Defeat as many bosses as you can.")
     print("  Each fighter rolls a d6 per turn. Roll 1-5 for tiles, or 6 for a card.")
     print("  Start with the last letter of the previous word. Each letter deals 1 damage.")
     print("  Unused tiles and cards carry over. Play one word or card per turn.")
@@ -720,6 +790,8 @@ def play(rng: random.Random, model: LiveModel | None = None, output: Path | None
 
     while player.hp and boss.hp:
         print(f"\n  --- Round {match.round_number} ---")
+        if match.endless:
+            print(f"  Wave {match.endless.wave} | Score {match.endless.score}")
         show_health(player, boss)
         next_word = player_turn(chain, player, boss, words, match)
         if next_word is None:
@@ -728,9 +800,13 @@ def play(rng: random.Random, model: LiveModel | None = None, output: Path | None
         if next_word != chain and len(next_word) > len(best_word):
             best_word = next_word
         chain = next_word
+        match.score_boss(boss)
         if player.hp and boss.hp:
             chain = boss_turn(chain, player, boss, match)
+            match.score_boss(boss)
         match.round_number += 1
+        if match.endless and player.hp and not boss.hp:
+            boss = next_endless_boss(player, match)
 
     summary = match_summary(match, player, boss, chain, best_word)
     outcome = summary["outcome"]
@@ -739,8 +815,10 @@ def play(rng: random.Random, model: LiveModel | None = None, output: Path | None
     if best_word:
         print(f"  Biggest hit: {best_word.upper()} ({len(best_word)} damage).")
     print(f"  Final word in the chain: {chain.upper()}.")
+    if match.endless:
+        print(f"  Final score {match.endless.score} | Bosses defeated {match.endless.bosses_defeated}")
 
-    if model or output is not None:
+    if model or output is not None or match.endless:
         review = ringside_review(summary, match)
         print(f"\n  {review['headline']}\n  {review['review']}")
         if output is not None:
@@ -749,6 +827,7 @@ def play(rng: random.Random, model: LiveModel | None = None, output: Path | None
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mode", choices=GAME_MODES, default="classic", help="Choose Classic 1V1 or Endless Mode.")
     parser.add_argument("--seed", type=int, help="Seed the dice and tiles. Live model responses can vary.")
     parser.add_argument("--live", action="store_true", help="Use the course OpenAI model for cards, boss moves, and reviews.")
     parser.add_argument("--output", type=Path, help="Save completed runs here. Live mode defaults to ./runs.")
@@ -764,7 +843,7 @@ def main() -> None:
                 parser.error("--live needs OPENAI_API_KEY or a key entered through the hidden terminal prompt.")
             model = LiveModel(key)
             output = output or Path("runs")
-        play(random.Random(args.seed), model, output)
+        play(random.Random(args.seed), model, output, game_mode=args.mode)
     except (EOFError, KeyboardInterrupt):
         print("\n  You left the ring.")
 

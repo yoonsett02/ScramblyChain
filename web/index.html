@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#181824">
+  <title>Chain KO</title>
+  <link rel="stylesheet" href="/arena.css">
+  <script src="/arena.js" defer></script>
+</head>
+<body>
+<main id="chain-ko-arena">
+  <section class="arena" aria-label="Chain KO fight">
+    <header class="masthead">
+      <h1>CHAIN <span>KO</span></h1>
+      <div class="turn"><span class="k-label" data-round hidden></span><strong data-turn>Ready to fight</strong></div>
+    </header>
+    <section class="fight" aria-label="Fighters">
+      <div class="hud">
+        <div class="fighter">
+          <div class="fighter-name"><strong>You</strong><span class="hp"><b data-you-hp>50</b> / 50 HP</span></div>
+          <div class="meter" aria-hidden="true"><div class="meter-fill" data-you-meter></div></div>
+          <div class="buffs" data-you-status></div>
+        </div>
+        <span class="versus" aria-hidden="true">VS</span>
+        <div class="fighter boss">
+          <div class="fighter-name"><strong>The Scrambler</strong><span class="hp"><b data-boss-hp>50</b> / 50 HP</span></div>
+          <div class="meter" aria-hidden="true"><div class="meter-fill" data-boss-meter></div></div>
+          <div class="buffs" data-boss-status></div>
+        </div>
+      </div>
+      <div class="stage-floor" data-stage-floor>
+        <canvas width="208" height="62" data-stage role="img" aria-label="Mint-clad fighter faces a violet robot in a rooftop arcade arena"></canvas>
+        <button class="roll-control" type="button" data-roll hidden>
+          <span class="die" data-die aria-hidden="true"></span>
+          <span class="roll-prompt" data-roll-prompt>Roll die</span>
+        </button>
+        <span class="arena-pop you" data-you-pop aria-hidden="true" hidden></span>
+        <span class="arena-pop boss" data-boss-pop aria-hidden="true" hidden></span>
+        <span class="move-cue" data-move-cue aria-hidden="true" hidden></span>
+      </div>
+    </section>
+    <div class="chainbar">
+      <div class="chaintext">
+        <span class="k-label">Word chain</span>
+        <span class="chain-word" data-chain>CLAW<b>S</b><i>→</i><b>S</b>…</span>
+      </div>
+      <div class="roll">
+        <div class="rollcopy" data-roll-copy role="status" aria-atomic="true" hidden>
+          <span class="k-label" data-roll-label></span><strong data-draw></strong>
+        </div>
+        <button class="attack" type="button" data-continue hidden>Continue</button>
+        <button class="attack" type="button" data-start>Start fight</button>
+      </div>
+    </div>
+    <div class="boss-move" data-boss-move role="status" aria-atomic="true" hidden>
+      <div class="boss-move-label">
+        <h2>Boss’s last move</h2>
+        <span data-boss-move-round></span>
+      </div>
+      <div class="boss-move-result">
+        <strong data-boss-move-action></strong>
+        <p data-boss-move-impact></p>
+      </div>
+    </div>
+    <div class="pass-row" data-pass-row hidden>
+      <button class="pass-turn" type="button" data-pass>Pass turn</button>
+    </div>
+    <div class="console" data-console hidden>
+      <section class="board" aria-label="Build your attack">
+        <div class="pool-label"><span class="k-label">Your letter pool</span><span>Tap or type</span></div>
+        <div class="tiles" data-tiles></div>
+        <form class="wordline" data-attack-form>
+          <label class="screen-reader" for="chain-arena-word">Attack word</label>
+          <input id="chain-arena-word" class="word-entry" autocomplete="off" spellcheck="false">
+          <button class="attack" type="submit" data-attack>Attack</button>
+        </form>
+        <p class="forecast" data-forecast aria-live="polite"></p>
+        <div class="move-tools">
+          <button type="button" data-hint>Hint · 5 left</button>
+        </div>
+      </section>
+      <section class="hand" aria-label="Saved cards">
+        <span class="k-label">Saved cards</span>
+        <div class="cards">
+          <button class="power" type="button" data-word-card aria-expanded="false" aria-controls="chain-arena-spell">
+            <canvas width="11" height="13" data-book aria-hidden="true"></canvas>
+            <b>Word Card</b><span data-count data-word-count>×0</span>
+          </button>
+          <button class="power wild" type="button" data-wild>
+            <canvas width="11" height="13" data-bolt aria-hidden="true"></canvas>
+            <b>Wild Card</b><span data-count data-wild-count>×0</span>
+          </button>
+        </div>
+        <form id="chain-arena-spell" class="wordline spell" data-spell hidden>
+          <label class="screen-reader" for="chain-arena-cue">Word Card cue</label>
+          <input id="chain-arena-cue" class="word-entry" placeholder="Any word" autocomplete="off" spellcheck="false" maxlength="64" required>
+          <button class="cast" type="submit" data-cast>Cast</button>
+        </form>
+      </section>
+    </div>
+    <div class="turn-note">
+      <p data-notice role="status">Roll to draw letters or a card. Spell a word to land a hit.</p>
+      <span class="k-label" data-mode hidden></span>
+    </div>
+    <div class="battle" data-battle hidden>
+      <ol class="feed" data-feed aria-label="Recent battle events"></ol>
+    </div>
+    <section class="results" data-results hidden aria-labelledby="result-headline">
+      <p class="k-label" data-outcome></p>
+      <h2 id="result-headline"></h2>
+      <p data-review></p>
+      <p data-save-error hidden>The match ended. Its files could not be saved.</p>
+      <nav class="downloads" data-downloads aria-label="Match files" hidden>
+        <a data-run>Download run</a>
+        <a data-review-file>Download recap</a>
+      </nav>
+    </section>
+    <details class="rules">
+      <summary>How to play</summary>
+      <ul>
+        <li>A roll of 1–5 draws that many tiles. A 6 draws a Word or Wild Card.</li>
+        <li>Start your attack with the last letter in the chain. Each letter deals 1 damage.</li>
+        <li>Play one attack or card, or pass. Unused letters and cards carry over.</li>
+        <li>You get five hints per match. A hint is spent when it reveals a word.</li>
+        <li>Give a Word Card any word to inspire a surprise effect. A Wild Card can help either fighter.</li>
+        <li>Shields block damage. Stun skips one action. Poison deals damage before each of the next two turns, even through shields.</li>
+      </ul>
+    </details>
+  </section>
+</main>
+</body>
+</html>

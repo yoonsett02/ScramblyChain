@@ -1,0 +1,739 @@
+{
+  "model": "gpt-5-nano",
+  "final_state": {
+    "outcome": "You win.",
+    "rounds": 15,
+    "chain": "habit",
+    "player": {
+      "hp": 18,
+      "max_hp": 50,
+      "tiles": "dfhiinoooorrrssu",
+      "cards": {
+        "word": 0,
+        "wild": 0
+      },
+      "shield": 0,
+      "stunned": false
+    },
+    "boss": {
+      "hp": 0,
+      "max_hp": 50,
+      "tiles": "ccfhjjnqrrrrrwzzz",
+      "cards": {
+        "word": 0,
+        "wild": 0
+      },
+      "shield": 0,
+      "stunned": false
+    },
+    "best_word": "master"
+  },
+  "events": [
+    {
+      "round": 1,
+      "event": "start",
+      "actor": "You",
+      "state": {
+        "hp": 50,
+        "max_hp": 50,
+        "tiles": "aemrst",
+        "cards": {
+          "word": 0,
+          "wild": 0
+        },
+        "shield": 0,
+        "stunned": false
+      }
+    },
+    {
+      "round": 1,
+      "event": "start",
+      "actor": "Boss",
+      "state": {
+        "hp": 50,
+        "max_hp": 50,
+        "tiles": "aemrst",
+        "cards": {
+          "word": 0,
+          "wild": 0
+        },
+        "shield": 0,
+        "stunned": false
+      }
+    },
+    {
+      "round": 1,
+      "event": "roll",
+      "actor": "You",
+      "roll": 6,
+      "card": "word"
+    },
+    {
+      "round": 1,
+      "event": "card",
+      "actor": "You",
+      "card": "word",
+      "word": "dragon",
+      "title": "Dragon's Crest",
+      "flavor": "Scales of flame flicker across the arena.",
+      "source": "llm",
+      "model_output": "{\"title\": \"Dragon's Crest\", \"flavor\": \"Scales of flame flicker across the arena.\", \"effects\": [{\"kind\": \"damage\", \"target\": \"opponent\", \"amount\": 12}, {\"kind\": \"heal\", \"target\": \"self\", \"amount\": 4}]}",
+      "applied": [
+        "Boss: -12 HP.",
+        "You: +0 HP."
+      ],
+      "caster_hp": 50,
+      "opponent_hp": 38
+    },
+    {
+      "round": 1,
+      "event": "roll",
+      "actor": "Boss",
+      "roll": 2,
+      "tiles": "oe"
+    },
+    {
+      "round": 1,
+      "event": "boss_decision",
+      "actor": "Boss",
+      "choice": "attack",
+      "word": "stream",
+      "model_output": "{\"choice\": 0}",
+      "prior_cards": [
+        {
+          "round": 1,
+          "actor": "You"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "event": "attack",
+      "actor": "Boss",
+      "word": "stream",
+      "damage": 6,
+      "shield_absorbed": 0,
+      "target_hp": 44,
+      "remaining_tiles": "eo"
+    },
+    {
+      "round": 2,
+      "event": "roll",
+      "actor": "You",
+      "roll": 1,
+      "tiles": "n"
+    },
+    {
+      "round": 2,
+      "event": "attack",
+      "actor": "You",
+      "word": "master",
+      "damage": 6,
+      "shield_absorbed": 0,
+      "target_hp": 32,
+      "remaining_tiles": "n"
+    },
+    {
+      "round": 2,
+      "event": "roll",
+      "actor": "Boss",
+      "roll": 2,
+      "tiles": "rr"
+    },
+    {
+      "round": 2,
+      "event": "pass",
+      "actor": "Boss"
+    },
+    {
+      "round": 3,
+      "event": "roll",
+      "actor": "You",
+      "roll": 1,
+      "tiles": "r"
+    },
+    {
+      "round": 3,
+      "event": "pass",
+      "actor": "You"
+    },
+    {
+      "round": 3,
+      "event": "roll",
+      "actor": "Boss",
+      "roll": 4,
+      "tiles": "cqzz"
+    },
+    {
+      "round": 3,
+      "event": "pass",
+      "actor": "Boss"
+    },
+    {
+      "round": 4,
+      "event": "roll",
+      "actor": "You",
+      "roll": 2,
+      "tiles": "bs"
+    },
+    {
+      "round": 4,
+      "event": "pass",
+      "actor": "You"
+    },
+    {
+      "round": 4,
+      "event": "roll",
+      "actor": "Boss",
+      "roll": 3,
+      "tiles": "trw"
+    },
+    {
+      "round": 4,
+      "event": "boss_decision",
+      "actor": "Boss",
+      "choice": "attack",
+      "word": "row",
+      "model_output": "{\"choice\": 0}",
+      "prior_cards": [
+        {
+          "round": 1,
+          "actor": "You"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "event": "attack",
+      "actor": "Boss",
+      "word": "row",
+      "damage": 3,
+      "shield_absorbed": 0,
+      "target_hp": 41,
+      "remaining_tiles": "ceqrrtzz"
+    },
+    {
+      "round": 5,
+      "event": "roll",
+      "actor": "You",
+      "roll": 3,
+      "tiles": "whe"
+    },
+    {
+      "round": 5,
+      "event": "attack",
+      "actor": "You",
+      "word": "when",
+      "damage": 4,
+      "shield_absorbed": 0,
+      "target_hp": 28,
+      "remaining_tiles": "brs"
+    },
+    {
+      "round": 5,
+      "event": "roll",
+      "actor": "Boss",
+      "roll": 5,
+      "tiles": "nnjij"
+    },
+    {
+      "round": 5,
+      "event": "boss_decision",
+      "actor": "Boss",
+      "choice": "attack",
+      "word": "nine",
+      "model_output": "{\"choice\": 0}",
+      "prior_cards": [
+        {
+          "round": 1,
+          "actor": "You"
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "event": "attack",
+      "actor": "Boss",
+      "word": "nine",
+      "damage": 4,
+      "shield_absorbed": 0,
+      "target_hp": 37,
+      "remaining_tiles": "cjjqrrtzz"
+    },
+    {
+      "round": 6,
+      "event": "roll",
+      "actor": "You",
+      "roll": 3,
+      "tiles": "eph"
+    },
+    {
+      "round": 6,
+      "event": "pass",
+      "actor": "You"
+    },
+    {
+      "round": 6,
+      "event": "roll",
+      "actor": "Boss",
+      "roll": 5,
+      "tiles": "esyrn"
+    },
+    {
+      "round": 6,
+      "event": "pass",
+      "actor": "Boss"
+    },
+    {
+      "round": 7,
+      "event": "roll",
+      "actor": "You",
+      "roll": 6,
+      "card": "word"
+    },
+    {
+      "round": 7,
+      "event": "card",
+      "actor": "You",
+      "card": "word",
+      "word": "lightning",
+      "title": "Lightning Lilt",
+      "flavor": "A crack of bright syllables shivers through the arena.",
+      "source": "llm",
+      "model_output": "{\"title\": \"Lightning Lilt\", \"flavor\": \"A crack of bright syllables shivers through the arena.\", \"effects\": [{\"kind\": \"damage\", \"target\": \"opponent\", \"amount\": 10}, {\"kind\": \"heal\", \"target\": \"self\", \"amount\": 4}]}",
+      "applied": [
+        "Boss: -10 HP.",
+        "You: +4 HP."
+      ],
+      "caster_hp": 41,
+      "opponent_hp": 18
+    },
+    {
+      "round": 7,
+      "event": "roll",
+      "actor": "Boss",
+      "roll": 5,
+      "tiles": "eenel"
+    },
+    {
+      "round": 7,
+      "event": "boss_decision",
+      "actor": "Boss",
+      "choice": "attack",
+      "word": "else",
+      "model_output": "{\"choice\": 0}",
+      "prior_cards": [
+        {
+          "round": 1,
+          "actor": "You"
+        },
+        {
+          "round": 7,
+          "actor": "You"
+        }
+      ]
+    },
+    {
+      "round": 7,
+      "event": "attack",
+      "actor": "Boss",
+      "word": "else",
+      "damage": 4,
+      "shield_absorbed": 0,
+      "target_hp": 37,
+      "remaining_tiles": "ceejjnnqrrrtyzz"
+    },
+    {
+      "round": 8,
+      "event": "roll",
+      "actor": "You",
+      "roll": 5,
+      "tiles": "fuonn"
+    },
+    {
+      "round": 8,
+      "event": "pass",
+      "actor": "You"
+    },
+    {
+      "round": 8,
+      "event": "roll",
+      "actor": "Boss",
+      "roll": 2,
+      "tiles": "rd"
+    },
+    {
+      "round": 8,
+      "event": "boss_decision",
+      "actor": "Boss",
+      "choice": "attack",
+      "word": "eye",
+      "model_output": "{\"choice\": 0}",
+      "prior_cards": [
+        {
+          "round": 1,
+          "actor": "You"
+        },
+        {
+          "round": 7,
+          "actor": "You"
+        }
+      ]
+    },
+    {
+      "round": 8,
+      "event": "attack",
+      "actor": "Boss",
+      "word": "eye",
+      "damage": 3,
+      "shield_absorbed": 0,
+      "target_hp": 34,
+      "remaining_tiles": "cdjjnnqrrrrtzz"
+    },
+    {
+      "round": 9,
+      "event": "roll",
+      "actor": "You",
+      "roll": 4,
+      "tiles": "owir"
+    },
+    {
+      "round": 9,
+      "event": "pass",
+      "actor": "You"
+    },
+    {
+      "round": 9,
+      "event": "roll",
+      "actor": "Boss",
+      "roll": 1,
+      "tiles": "e"
+    },
+    {
+      "round": 9,
+      "event": "boss_decision",
+      "actor": "Boss",
+      "choice": "attack",
+      "word": "end",
+      "model_output": "{\"choice\": 0}",
+      "prior_cards": [
+        {
+          "round": 1,
+          "actor": "You"
+        },
+        {
+          "round": 7,
+          "actor": "You"
+        }
+      ]
+    },
+    {
+      "round": 9,
+      "event": "attack",
+      "actor": "Boss",
+      "word": "end",
+      "damage": 3,
+      "shield_absorbed": 0,
+      "target_hp": 31,
+      "remaining_tiles": "cjjnqrrrrtzz"
+    },
+    {
+      "round": 10,
+      "event": "roll",
+      "actor": "You",
+      "roll": 2,
+      "tiles": "dd"
+    },
+    {
+      "round": 10,
+      "event": "attack",
+      "actor": "You",
+      "word": "dip",
+      "damage": 3,
+      "shield_absorbed": 0,
+      "target_hp": 15,
+      "remaining_tiles": "bdefhnnoorrsuw"
+    },
+    {
+      "round": 10,
+      "event": "roll",
+      "actor": "Boss",
+      "roll": 6,
+      "card": "wild"
+    },
+    {
+      "round": 10,
+      "event": "boss_decision",
+      "actor": "Boss",
+      "choice": "wild_card",
+      "word": "",
+      "model_output": "{\"choice\": 0}",
+      "prior_cards": [
+        {
+          "round": 1,
+          "actor": "You"
+        },
+        {
+          "round": 7,
+          "actor": "You"
+        }
+      ]
+    },
+    {
+      "round": 10,
+      "event": "card",
+      "actor": "Boss",
+      "card": "wild",
+      "word": "",
+      "title": "Goblin Courier Chaos",
+      "flavor": "A screeching goblin courier scatters misrouted runes through the arena.",
+      "source": "llm",
+      "model_output": "{\"title\": \"Goblin Courier Chaos\", \"flavor\": \"A screeching goblin courier scatters misrouted runes through the arena.\", \"effects\": [{\"kind\": \"damage\", \"target\": \"opponent\", \"amount\": 6}, {\"kind\": \"tiles\", \"target\": \"self\", \"amount\": 4}]}",
+      "applied": [
+        "You: -6 HP.",
+        "Boss: +R E S H."
+      ],
+      "caster_hp": 15,
+      "opponent_hp": 25
+    },
+    {
+      "round": 11,
+      "event": "roll",
+      "actor": "You",
+      "roll": 6,
+      "card": "wild"
+    },
+    {
+      "round": 11,
+      "event": "card",
+      "actor": "You",
+      "card": "wild",
+      "word": "",
+      "title": "Time-Slip Bloom",
+      "flavor": "The clock ticks backward as petals unopen, then snap forward in a new season.",
+      "source": "llm",
+      "model_output": "{\n  \"title\": \"Time-Slip Bloom\",\n  \"flavor\": \"The clock ticks backward as petals unopen, then snap forward in a new season.\",\n  \"effects\": [\n    {\n      \"kind\": \"tiles\",\n      \"target\": \"self\",\n      \"amount\": 6\n    },\n    {\n      \"kind\": \"heal\",\n      \"target\": \"self\",\n      \"amount\": 4\n    }\n  ]\n}",
+      "applied": [
+        "You: +R E O O O I.",
+        "You: +4 HP."
+      ],
+      "caster_hp": 29,
+      "opponent_hp": 15
+    },
+    {
+      "round": 11,
+      "event": "roll",
+      "actor": "Boss",
+      "roll": 2,
+      "tiles": "pf"
+    },
+    {
+      "round": 11,
+      "event": "boss_decision",
+      "actor": "Boss",
+      "choice": "attack",
+      "word": "pet",
+      "model_output": "{\"choice\": 0}",
+      "prior_cards": [
+        {
+          "round": 1,
+          "actor": "You"
+        },
+        {
+          "round": 7,
+          "actor": "You"
+        },
+        {
+          "round": 10,
+          "actor": "Boss"
+        },
+        {
+          "round": 11,
+          "actor": "You"
+        }
+      ]
+    },
+    {
+      "round": 11,
+      "event": "attack",
+      "actor": "Boss",
+      "word": "pet",
+      "damage": 3,
+      "shield_absorbed": 0,
+      "target_hp": 26,
+      "remaining_tiles": "cfhjjnqrrrrrszz"
+    },
+    {
+      "round": 12,
+      "event": "roll",
+      "actor": "You",
+      "roll": 2,
+      "tiles": "ts"
+    },
+    {
+      "round": 12,
+      "event": "attack",
+      "actor": "You",
+      "word": "town",
+      "damage": 4,
+      "shield_absorbed": 0,
+      "target_hp": 11,
+      "remaining_tiles": "bdeefhinoooorrrssu"
+    },
+    {
+      "round": 12,
+      "event": "roll",
+      "actor": "Boss",
+      "roll": 5,
+      "tiles": "ceaon"
+    },
+    {
+      "round": 12,
+      "event": "boss_decision",
+      "actor": "Boss",
+      "choice": "attack",
+      "word": "nose",
+      "model_output": "{\"choice\": 0}",
+      "prior_cards": [
+        {
+          "round": 1,
+          "actor": "You"
+        },
+        {
+          "round": 7,
+          "actor": "You"
+        },
+        {
+          "round": 10,
+          "actor": "Boss"
+        },
+        {
+          "round": 11,
+          "actor": "You"
+        }
+      ]
+    },
+    {
+      "round": 12,
+      "event": "attack",
+      "actor": "Boss",
+      "word": "nose",
+      "damage": 4,
+      "shield_absorbed": 0,
+      "target_hp": 22,
+      "remaining_tiles": "accfhjjnqrrrrrzz"
+    },
+    {
+      "round": 13,
+      "event": "roll",
+      "actor": "You",
+      "roll": 5,
+      "tiles": "ryton"
+    },
+    {
+      "round": 13,
+      "event": "attack",
+      "actor": "You",
+      "word": "eye",
+      "damage": 3,
+      "shield_absorbed": 0,
+      "target_hp": 8,
+      "remaining_tiles": "bdfhinnooooorrrrsstu"
+    },
+    {
+      "round": 13,
+      "event": "roll",
+      "actor": "Boss",
+      "roll": 2,
+      "tiles": "ez"
+    },
+    {
+      "round": 13,
+      "event": "boss_decision",
+      "actor": "Boss",
+      "choice": "attack",
+      "word": "earn",
+      "model_output": "{\"choice\": 0}",
+      "prior_cards": [
+        {
+          "round": 1,
+          "actor": "You"
+        },
+        {
+          "round": 7,
+          "actor": "You"
+        },
+        {
+          "round": 10,
+          "actor": "Boss"
+        },
+        {
+          "round": 11,
+          "actor": "You"
+        }
+      ]
+    },
+    {
+      "round": 13,
+      "event": "attack",
+      "actor": "Boss",
+      "word": "earn",
+      "damage": 4,
+      "shield_absorbed": 0,
+      "target_hp": 18,
+      "remaining_tiles": "ccfhjjqrrrrzzz"
+    },
+    {
+      "round": 14,
+      "event": "roll",
+      "actor": "You",
+      "roll": 1,
+      "tiles": "i"
+    },
+    {
+      "round": 14,
+      "event": "attack",
+      "actor": "You",
+      "word": "north",
+      "damage": 5,
+      "shield_absorbed": 0,
+      "target_hp": 3,
+      "remaining_tiles": "bdfiinoooorrrssu"
+    },
+    {
+      "round": 14,
+      "event": "roll",
+      "actor": "Boss",
+      "roll": 3,
+      "tiles": "nrw"
+    },
+    {
+      "round": 14,
+      "event": "pass",
+      "actor": "Boss"
+    },
+    {
+      "round": 15,
+      "event": "roll",
+      "actor": "You",
+      "roll": 5,
+      "tiles": "hitah"
+    },
+    {
+      "round": 15,
+      "event": "attack",
+      "actor": "You",
+      "word": "habit",
+      "damage": 3,
+      "shield_absorbed": 0,
+      "target_hp": 0,
+      "remaining_tiles": "dfhiinoooorrrssu"
+    }
+  ],
+  "review": {
+    "source": "llm",
+    "headline": "You slam the final bell with a KO and a grin",
+    "review": "You walk away the victor after a flashy Chain KO, and yeah, you did it with style. The final play lands like a tag-team punch: attack, habit, and the crowd goes wild as you seal the deal. Dragon's Crest fires up the board, then Lightning Lilt crackles the power, and Time-Slip Bloom fans the flames with a quirky string of letters that says you drew new tiles and kept the pressure on. You win.",
+    "model_output": "{\n  \"headline\": \"You slam the final bell with a KO and a grin\",\n  \"review\": \"You walk away the victor after a flashy Chain KO, and yeah, you did it with style. The final play lands like a tag-team punch: attack, habit, and the crowd goes wild as you seal the deal. Dragon's Crest fires up the board, then Lightning Lilt crackles the power, and Time-Slip Bloom fans the flames with a quirky string of letters that says you drew new tiles and kept the pressure on. You win.\"\n}"
+  }
+}

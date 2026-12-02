@@ -32,7 +32,7 @@
           <div class="buffs" data-boss-status></div>
         </div>
       </div>
-      <div class="stage-floor" data-stage-floor>
+      <div class="stage-floor">
         <canvas width="208" height="62" data-stage role="img" aria-label="Mint-clad fighter faces a violet robot in a rooftop arcade arena"></canvas>
         <button class="roll-control" type="button" data-roll hidden>
           <span class="die" data-die aria-hidden="true"></span>
@@ -40,7 +40,11 @@
         </button>
         <span class="arena-pop you" data-you-pop aria-hidden="true" hidden></span>
         <span class="arena-pop boss" data-boss-pop aria-hidden="true" hidden></span>
-        <span class="move-cue" data-move-cue aria-hidden="true" hidden></span>
+      </div>
+      <div class="move-banner" data-move-banner role="status" aria-atomic="true" hidden>
+        <span class="k-label" data-move-meta></span>
+        <strong data-move-title></strong>
+        <p data-move-impact></p>
       </div>
     </section>
     <div class="chainbar">
@@ -61,16 +65,6 @@
           </select>
           <button class="attack" type="button" data-start>Start fight</button>
         </div>
-      </div>
-    </div>
-    <div class="boss-move" data-boss-move role="status" aria-atomic="true" hidden>
-      <div class="boss-move-label">
-        <h2>Boss’s last move</h2>
-        <span data-boss-move-round></span>
-      </div>
-      <div class="boss-move-result">
-        <strong data-boss-move-action></strong>
-        <p data-boss-move-impact></p>
       </div>
     </div>
     <div class="pass-row" data-pass-row hidden>

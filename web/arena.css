@@ -171,23 +171,6 @@ body {
 #chain-ko-arena .die span.lit { background: #3b2634; border-radius: 1px; }
 #chain-ko-arena .rollcopy { text-align: right; }
 #chain-ko-arena .rollcopy strong { color: var(--gold); font-size: 14px; }
-#chain-ko-arena .boss-move {
-  display: grid;
-  grid-template-columns: minmax(0, 155px) minmax(0, 1fr);
-  gap: 6px 14px;
-  padding: 10px 21px 10px 18px;
-  background: #2b2135;
-  border-left: 3px solid var(--pink);
-  border-bottom: 1px solid var(--line);
-}
-#chain-ko-arena .boss-move h2 {
-  margin: 0;
-  color: var(--pink);
-  font-size: 13px;
-}
-#chain-ko-arena .boss-move-label span { color: var(--mute); font-size: 12px; }
-#chain-ko-arena .boss-move-result { overflow-wrap: anywhere; }
-#chain-ko-arena .boss-move-result p { margin: 2px 0 0; color: var(--mute); font-size: 13px; }
 #chain-ko-arena .console {
   display: grid;
   grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
@@ -381,15 +364,13 @@ body {
   background: linear-gradient(145deg, #ffefb5, #f7b6d3);
   box-shadow: 0 4px 0 #171226, 0 0 22px #ddc2ff76;
 }
-#chain-ko-arena .arena-pop, #chain-ko-arena .move-cue {
+#chain-ko-arena .arena-pop {
   position: absolute;
   z-index: 1;
   text-align: center;
   pointer-events: none;
   font-weight: 850;
   color: var(--ink);
-}
-#chain-ko-arena .arena-pop {
   top: 25%;
   max-width: 42%;
   padding: 3px 6px;
@@ -404,18 +385,28 @@ body {
 #chain-ko-arena .arena-pop[data-tone="heal"] { color: var(--green); }
 #chain-ko-arena .arena-pop[data-tone="shield"] { color: var(--gold); }
 #chain-ko-arena .arena-pop[data-tone="poison"] { color: var(--purple); }
-#chain-ko-arena .move-cue {
-  left: 50%;
-  bottom: 5%;
-  width: max-content;
-  max-width: 90%;
-  translate: -50%;
-  padding: 3px 8px;
-  border-radius: 3px;
-  background: #141521ef;
+#chain-ko-arena .move-banner {
+  --move-accent: var(--green);
+  position: relative;
+  width: min(570px, calc(100% - 24px));
+  margin-inline: auto;
+  padding: 7px 12px 9px;
+  border: 1px solid var(--line);
+  border-bottom: 2px solid var(--move-accent);
+  border-radius: 6px 6px 0 0;
+  background: #251d32;
+  text-align: center;
   overflow-wrap: anywhere;
-  font-size: clamp(11px, 2.1vw, 15px);
 }
+#chain-ko-arena .move-banner[data-tone="boss"] { --move-accent: var(--pink); }
+#chain-ko-arena .move-banner[data-tone="wild"] { --move-accent: var(--purple); }
+#chain-ko-arena .move-banner strong {
+  display: block;
+  color: var(--move-accent);
+  font-size: clamp(16px, 3.6vw, 24px);
+  line-height: 1.2;
+}
+#chain-ko-arena .move-banner p { margin: 3px 0 0; color: var(--mute); font-size: 13px; }
 @media (max-width: 560px) {
   #chain-ko-arena { width: calc(100% - 16px); }
   #chain-ko-arena .masthead, #chain-ko-arena .hud, #chain-ko-arena .chainbar,
@@ -431,8 +422,6 @@ body {
   #chain-ko-arena .power { grid-template-columns: 20px minmax(0, 1fr) auto; gap: 5px; }
   #chain-ko-arena .power canvas { width: 18px; height: 21px; }
   #chain-ko-arena .turn-note { gap: 7px; }
-  #chain-ko-arena .boss-move { grid-template-columns: minmax(0, 1fr); padding-inline: 9px 12px; }
-  #chain-ko-arena .boss-move-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; }
   #chain-ko-arena .move-tools button { min-height: 44px; }
   #chain-ko-arena .battle, #chain-ko-arena .results, #chain-ko-arena .rules { padding-inline: 12px; }
   #chain-ko-arena .feed { grid-template-columns: minmax(0, 1fr); }

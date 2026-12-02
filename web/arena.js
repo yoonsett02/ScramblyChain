@@ -111,7 +111,7 @@
   const pass = get('[data-pass]');
   const notice = get('[data-notice]');
   const die = get('[data-die]');
-  const moveCue = get('[data-move-cue]');
+  const moveBanner = get('[data-move-banner]');
   const youPop = get('[data-you-pop]');
   const bossPop = get('[data-boss-pop]');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -128,7 +128,7 @@
   let pending = false;
   let tileButtons = [];
   let pool = null;
-  let shownBossMove = null;
+  let shownMove = null;
 
   function setNotice(message, error = false) {
     notice.textContent = message;
@@ -244,44 +244,44 @@
       : '+ ' + [...draw.tiles.toUpperCase()].join(' ');
   }
 
-  function showBossMove() {
-    const move = game.events.findLast(event =>
-      event.actor === 'Boss' && ['attack', 'card', 'stunned', 'pass'].includes(event.event)
-      && (!game.endless || event.wave === game.endless.wave)
-    );
-    const key = move ? game.id + '/' + move.round : null;
-    if (shownBossMove === key) return;
-    shownBossMove = key;
-    const panel = get('[data-boss-move]');
-    panel.hidden = !move;
-    if (!move) return;
+  function showMove(state, move) {
+    const key = move ? `${state.id}/${move.round}/${move.actor}/${move.event}` : null;
+    if (shownMove === key) return false;
+    shownMove = key;
+    moveBanner.hidden = !move;
+    if (!move) return false;
 
-    const roll = game.events.find(event =>
+    const byBoss = move.actor === 'Boss';
+    const bossRoll = byBoss && state.events.find(event =>
       event.actor === 'Boss' && event.round === move.round && event.event === 'roll'
     );
-    get('[data-boss-move-round]').textContent = 'Round ' + move.round + (roll ? ' · Rolled ' + roll.roll : '');
+    let meta = (byBoss ? 'The Scrambler' : 'You') + ' · Round ' + move.round;
+    if (bossRoll && move.event !== 'poison_tick') meta += ' · Rolled ' + bossRoll.roll;
+    let title;
     let impact;
     if (move.event === 'attack') {
-      impact = move.damage + ' damage. You had ' + move.target_hp + ' HP after the hit.';
-      if (move.shield_absorbed) impact += ' Your shield blocked ' + move.shield_absorbed + ' damage.';
+      title = move.word.toUpperCase();
+      impact = move.damage + ' damage · ' + (byBoss ? 'You ' : 'Boss ') + move.target_hp + ' HP';
+      if (move.shield_absorbed) impact += ' · ' + move.shield_absorbed + ' blocked';
     } else if (move.event === 'card') {
+      meta += move.card === 'word' ? ' · Word Card · ' + move.word.toUpperCase() : ' · Wild Card';
+      title = move.title;
       impact = move.applied.join(' ');
+    } else if (move.event === 'poison_tick') {
+      title = 'Poison damage';
+      impact = move.damage + ' damage · ' + move.target_hp + ' HP left';
     } else if (move.event === 'stunned') {
-      impact = 'The boss skipped its move.';
+      title = 'Stunned';
+      impact = 'Action skipped.';
     } else {
-      impact = 'The boss kept its tiles.';
+      title = 'Passed';
+      impact = byBoss ? 'The boss kept its tiles.' : 'You kept your tiles.';
     }
-    get('[data-boss-move-action]').textContent = actionLabel(move);
-    get('[data-boss-move-impact]').textContent = impact;
-  }
-
-  function actionLabel(event) {
-    if (event.event === 'attack') return 'Played ' + event.word.toUpperCase();
-    if (event.event === 'card') {
-      return event.card === 'word' ? 'Word Card · ' + event.word.toUpperCase() : 'Wild Card · ' + event.title;
-    }
-    if (event.event === 'poison_tick') return 'Poison damage';
-    return event.event === 'stunned' ? 'Stunned' : 'Passed';
+    moveBanner.dataset.tone = move.card === 'wild' ? 'wild' : byBoss ? 'boss' : 'you';
+    get('[data-move-meta]').textContent = meta;
+    get('[data-move-title]').textContent = title;
+    get('[data-move-impact]').textContent = impact;
+    return true;
   }
 
   function statPop(element, before, after) {
@@ -335,37 +335,56 @@
     };
   }
 
-  async function playExchange(before, frames) {
-    if (!frames?.length || motion.matches || document.hidden) return;
+  function moveReadingTime(event) {
+    if (event.event === 'card') {
+      const words = [event.title, ...event.applied].join(' ').trim().split(/\s+/).length;
+      return Math.min(4500, Math.max(2400, 400 + words * 180));
+    }
+    return event.event === 'pass' ? 650 : 1300;
+  }
+
+  async function playExchange(before, state) {
+    if (!state.exchange?.length || document.hidden) return;
     const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-    get('[data-stage-floor]').scrollIntoView({block: 'nearest'});
     roll.hidden = true;
-    moveCue.hidden = false;
     let previous = before;
-    try {
-      for (const frame of frames) {
-        const {event} = frame;
-        const caption = (event.actor === 'You' ? 'You' : 'The Scrambler') + ' · ' + actionLabel(event);
-        moveCue.textContent = caption;
-        get('[data-turn]').textContent = event.actor === 'You' ? 'Your move' : 'Boss’s move';
-        setNotice(caption);
-        const moving = ['attack', 'card', 'poison_tick'].includes(event.event);
-        const stop = moving ? animateFighters(event, previous, frame, 440) : null;
-        try {
-          if (moving) await wait(120);
+    for (const [index, frame] of state.exchange.entries()) {
+      if (document.hidden) return;
+      const {event} = frame;
+      const animated = !motion.matches;
+      const moving = ['attack', 'card', 'poison_tick'].includes(event.event);
+      const announced = showMove(state, event);
+      const shownAt = performance.now();
+      if (announced) get('.fight').scrollIntoView({block: 'nearest'});
+      if (announced && animated) {
+        moveBanner.animate([
+          {transform: 'translateY(-20px) scale(.86)', opacity: 0},
+          {transform: 'translateY(-12px) scale(1.06)', opacity: 1, offset: 0.38},
+          {transform: 'translateY(4px) scale(.99)', opacity: 1, offset: 0.76},
+          {transform: 'none', opacity: 1},
+        ], {duration: moving ? 390 : 200, easing: 'ease-out'});
+      }
+      get('[data-turn]').textContent = event.actor === 'You' ? 'Your move' : 'Boss’s move';
+      const stop = animated && moving ? animateFighters(event, previous, frame, 440) : null;
+      try {
+        if (stop) await wait(120);
+        if (animated) {
           statPop(youPop, previous.player, frame.player);
           statPop(bossPop, previous.boss, frame.boss);
-          showFighter('you', frame.player);
-          showFighter('boss', frame.boss);
-          await wait(moving ? 320 : 210);
-        } finally {
-          stop?.();
-          youPop.hidden = bossPop.hidden = true;
         }
-        previous = frame;
+        showFighter('you', frame.player);
+        showFighter('boss', frame.boss);
+        if (animated) await wait(moving ? 320 : 210);
+      } finally {
+        stop?.();
+        youPop.hidden = bossPop.hidden = true;
       }
-    } finally {
-      moveCue.hidden = true;
+      previous = frame;
+      const anotherMove = index + 1 < state.exchange.length || state.phase === 'boss';
+      if (announced && anotherMove && !document.hidden) {
+        const remaining = moveReadingTime(event) - (performance.now() - shownAt);
+        if (remaining > 0) await wait(remaining);
+      }
     }
   }
 
@@ -429,8 +448,6 @@
     get('[data-round]').hidden = false;
     get('[data-round]').textContent = 'Round ' + game.round;
     get('[data-turn]').textContent = pending ? continuation?.status ?? 'Resolving move' : stageName[game.phase];
-    moveCue.hidden = !pending || game.phase !== 'boss';
-    if (!moveCue.hidden) moveCue.textContent = continuation.notice;
     get('[data-mode]').hidden = false;
     get('[data-mode]').textContent = game.mode === 'offline' ? 'Offline' : 'Live · ' + game.mode;
     if (game.endless) {
@@ -441,7 +458,13 @@
     showFighter('boss', game.boss);
     showChain(game.chain);
     showRoll(game.phase === 'act' ? game.last_roll : null);
-    showBossMove();
+    if (!pending) {
+      const move = game.events.findLast(event =>
+        ['attack', 'card', 'stunned', 'pass', 'poison_tick'].includes(event.event)
+        && (!game.endless || event.wave === game.endless.wave)
+      );
+      showMove(game, move);
+    }
     showPool(game.player.tiles);
     input.placeholder = 'Start with ' + game.chain.at(-1).toUpperCase();
     showWord();
@@ -541,7 +564,7 @@
 
   async function playTurn(before, data) {
     while (true) {
-      const playback = playExchange(before, data.exchange);
+      const playback = playExchange(before, data);
       const continuation = continuations[data.phase];
       const next = continuation && postAction(data, data.phase).then(
         state => ({state}), error => ({error}),

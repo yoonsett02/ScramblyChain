@@ -11,9 +11,9 @@ from threading import Lock
 from urllib.parse import urlsplit
 
 from chain_ko import (
-    GAME_MODES, START_WORD, EndlessRun, InvalidMove, Match, begin_turn, boss_turn, fighter_state,
+    GAME_MODES, EndlessRun, InvalidMove, Match, begin_turn, boss_turn, fighter_state,
     load_dictionary, match_summary, next_endless_boss, player_action, player_hint, ringside_review,
-    save_run, start_fighters,
+    save_run, start_match,
 )
 from chain_ko_model import LiveModel, load_api_key
 
@@ -29,10 +29,9 @@ ASSETS = {
 class BrowserMatch:
     def __init__(self, rng, model, words, output, game_mode="classic"):
         self.match = Match(rng, model, quiet=True, endless=EndlessRun() if game_mode == "endless" else None)
-        self.player, self.boss = start_fighters(self.match)
+        self.player, self.boss, self.chain = start_match(self.match)
         self.words = words
         self.output = output
-        self.chain = START_WORD
         self.best_word = ""
         self.phase = "roll"
         self.revision = 0

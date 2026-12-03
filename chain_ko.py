@@ -21,7 +21,7 @@ ENDLESS_BOSS_HP_STEP = 5
 ENDLESS_RECOVERY = 15
 ENDLESS_KO_BONUS = 100
 POISON_TURNS = 2
-START_WORD = "claws"
+START_WORDS = ("arena", "claws", "clear", "coral", "flare", "frost", "hero", "palm", "rain", "soap")
 STARTER_TILES = ("castle", "forest", "master", "plates", "stones", "stripe")
 TILE_WEIGHTS = {
     "a": 10, "b": 2, "c": 3, "d": 5, "e": 13, "f": 2, "g": 3, "h": 4,
@@ -728,12 +728,19 @@ def start_fighter(name: str, rng: random.Random, max_hp: int = MAX_HP) -> Fighte
     return fighter
 
 
-def start_fighters(match: Match) -> tuple[Fighter, Fighter]:
+def start_match(match: Match) -> tuple[Fighter, Fighter, str]:
     player = start_fighter("You", match.rng)
     boss = start_fighter("Boss", match.rng)
+    # Both starting racks can play from the opening letter, even on a card roll.
+    opening_words = [
+        word for word in START_WORDS
+        if any(playable_words(player.tiles, word[-1], WORD_BANK))
+        and any(playable_words(boss.tiles, word[-1], WORD_BANK))
+    ]
+    chain = match.rng.choice(opening_words)
     for fighter in (player, boss):
-        match.record("start", fighter, state=fighter_state(fighter))
-    return player, boss
+        match.record("start", fighter, state=fighter_state(fighter), chain=chain)
+    return player, boss, chain
 
 
 def next_endless_boss(player: Fighter, match: Match) -> Fighter:
@@ -774,8 +781,7 @@ def play(
 ) -> None:
     match = Match(rng, model, endless=EndlessRun() if game_mode == "endless" else None)
     words = load_dictionary()
-    player, boss = start_fighters(match)
-    chain = START_WORD
+    player, boss, chain = start_match(match)
     best_word = ""
 
     mode = f"Live {model.name}" if model else "Offline prototype"
@@ -828,7 +834,7 @@ def play(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=GAME_MODES, default="classic", help="Choose Classic 1V1 or Endless Mode.")
-    parser.add_argument("--seed", type=int, help="Seed the dice and tiles. Live model responses can vary.")
+    parser.add_argument("--seed", type=int, help="Seed the opening word, dice, and tiles. Live model responses can vary.")
     parser.add_argument("--live", action="store_true", help="Use the course OpenAI model for cards, boss moves, and reviews.")
     parser.add_argument("--output", type=Path, help="Save completed runs here. Live mode defaults to ./runs.")
     args = parser.parse_args()
